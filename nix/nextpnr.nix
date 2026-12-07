@@ -11,14 +11,22 @@
 # nextpnr-himbaechel does not take — and teaching it the fork's CLI is an
 # upstream change to a binary that serves every himbaechel uarch.
 #
-# 42d06c5f is main's merge of #212.  Since the previous pin (cf5f7a21), the
-# xilinx uarch gained: per-speed-grade timing tables, the PAD row counting user
-# I/O only, the hold-fix shared-wire group as router2's walk, differential-pair
-# N from the package and IBUFDS_DIFF_OUT packing, a BEL attribute in both
-# NEXTPNR_BEL forms, an inverted clock timed on the falling edge, off-slice
-# SRL Q31 folding, a create_clock period that must be positive, part resource
-# limits checked after cell insertion, and regression guards for each.  The
-# router and placer picked up the sinkless-slack and 64-bit timeout fixes.
+# 12b4fb47 is main's merge of #288.  Since the previous pin (42d06c5f), the
+# xilinx uarch gained --timing-cal, whose calibration tables price each arc from
+# silicon measurement, with the xc7a50t-1 slow corner matched to Vivado and an
+# xc7vx485t-2 table, plus DSP48E1 arcs and per-input-pin LUT route-throughs;
+# XADC, DNA_PORT.IN_USE, LVDS_25 DIFF_TERM in HR banks, XDC PULLUP/PULLDOWN/
+# KEEPER, GTPE2_COMMON reference clocks on GTGREFCLK including a neighbour's,
+# BUFH clocking routed through the global clocks and kept in its clock region,
+# MMCME2 dynamic fine phase shift, several IDELAYCTRLs sharing a REFCLK, the
+# xc7z015 device and the Zynq HP IOLOGIC sites; ICAPE2 placement and its
+# ICAP.IN_USE, partial-reconfiguration windows, and the place-metrics,
+# macro-region, replicate, sweep and sparse-refine options.  placer_heap takes
+# a seed file, legalise-only and legalise-effort settings and an arc weight,
+# and the static placer's wirelength exponent is relative to a net's bounding
+# box.  Timing counts a clock's opposite-edge paths, RAMB36 read, address and
+# data-in arcs, and leaves out the block RAM address cascade pips.  The frontend
+# rejects a module that instantiates itself.
 { lib
 , stdenv
 , fetchFromGitHub
@@ -34,8 +42,8 @@ let
   src = fetchFromGitHub {
     owner = "openXC7";
     repo = "nextpnr";
-    rev = "42d06c5ff00aa04fd06f414b8e0e1ef3673c3a33";
-    hash = "sha256-GPLSWYLk5NSQsxOH4j+24fq3Hh/Q24StPNobsAFqhuI=";
+    rev = "12b4fb47e13de471fe434ef957baebbf2c090545";
+    hash = "sha256-+qE5vrhf3tLEH4isOsidubTL2nA+833QEWAvvr4Yhv0=";
     fetchSubmodules = true;
   };
 in

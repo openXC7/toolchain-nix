@@ -1,12 +1,16 @@
 # The frame tools (fasm2frames, xc7frames2bit) the chipdb generator's FASM is
 # assembled with, and the `prjxray` Python package fasm2frames imports.
 #
-# Pinned to the openXC7/prjxray tip.  Since the revision the engine's CI still
-# names (54fea88c, PRJXRAY_REV), #34-#56 add fasm2frames and bit2fasm console
-# scripts backed by prjxray.fasm2frames/prjxray.bit2fasm, optional pyjson5,
-# input validation in bitread/segmatch/frames, sanitizer and CI coverage, and
-# the CMake/YAML dependency fixes.  The database format these tools read is
-# unchanged.
+# Pinned to the openXC7/prjxray tip.  The engine's CI still names 54fea88c
+# (PRJXRAY_REV); since the previous pin (1cd6ae3e), fasm2frames reports a
+# missing database or part, values that do not fit and bad input without a
+# traceback, and writes its output atomically (#57); the settings and fuzzers
+# add the xc7z015 fabric with its xc7z015clg485 parts (#60) and map the xc7z007s
+# to the xc7z010 fabric; PRJXRAY_USE_SYSTEM_LIBS builds against installed
+# abseil, gflags, yaml-cpp and googletest (#61); download-latest-db.sh clones
+# openXC7/prjxray-db (#118); and the fuzzers write one specimen where top.py
+# fixes the seed (#119) and pin their documentation dependencies (#58).  The
+# database format these tools read is unchanged.
 { stdenv, lib, fetchFromGitHub, cmake, git, python312Packages, eigen, python312
 , ... }:
 stdenv.mkDerivation rec {
@@ -16,8 +20,8 @@ stdenv.mkDerivation rec {
   src = fetchFromGitHub {
     owner = "openXC7";
     repo = "prjxray";
-    rev = "1cd6ae3e6afff798201259e17aa605afe97b86d6";
-    hash = "sha256-H8Nly7A9dd5TsoB6TdZ3EmXxFyxJlAI6qRdSzhS7GIw=";
+    rev = "5b7b4ce06e7e3c15cc8eea73ad9d31f39bfe7f48";
+    hash = "sha256-m6Y4/mU+dgZpbaZ2rCOPxaSYpXDRFZmj/M39JE0mkRo=";
     fetchSubmodules = true;
     leaveDotGit = true;
     postFetch = ''rm -rf $out/.git'';
