@@ -21,17 +21,15 @@
 , findutils
 , gnused
 , gnugrep
-}:
-
-let
-  dies = {
+, dies ? {
     artix7 = [ "xc7a100t" "xc7a200t" "xc7a50t" ];
     kintex7 = [ "xc7k70t" "xc7k160t" "xc7k325t" "xc7k420t" "xc7k480t" ];
     spartan7 = [ "xc7s50" ];
     virtex7 = [ "xc7vx485t" ];
     zynq7 = [ "xc7z010" "xc7z020" "xc7z030" "xc7z045" "xc7z100" ];
-  }.${backend};
-in
+  }.${backend}
+}:
+
 stdenv.mkDerivation {
   pname = "nextpnr-xilinx-chipdb";
   version = nextpnr.version;
@@ -48,7 +46,7 @@ stdenv.mkDerivation {
     mkdir -p $out
     db=${prjxray-db}/${backend}
 
-    for die in ${lib.concatStringsSep " " dies}; do
+    for die in ${lib.escapeShellArgs dies}; do
       echo "building chipdb-$die"
       ${python3}/bin/python3 \
         ${nextpnr}/share/nextpnr/himbaechel/uarch/xilinx/gen/xilinx_gen.py \
