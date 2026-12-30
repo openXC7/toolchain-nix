@@ -83,21 +83,27 @@
           # into the .bit header before the data, count long-literal words from
           # the least significant digit, fix the bitstream writer's
           # include-cleaner findings, and move the build to Bazel 9 through
-          # nixpkgs' bazelPackage.  It still assembles the same frames as
-          # fasm2frames + xc7frames2bit on our databases.
+          # nixpkgs' bazelPackage; #67 adds --spi_buswidth, --spi_32bit_addr and
+          # --configrate, which change nothing unless given.  It still assembles
+          # the same frames as fasm2frames + xc7frames2bit on our databases.
           #
-          # Its flake pins the Bazel repository-cache FOD to sha256-Y/vF...,
-          # but bazel 9.1.1 from the flake's locked nixpkgs fetches this tree's
-          # cache as sha256-64mk..., so the package as published fails its
-          # fixed-output check.  Rebuild that one FOD with the observed hash,
-          # and regenerate preBuildPhase from the new path rather than replacing
+          # Its flake downloads everything Bazel needs as one fixed-output
+          # derivation.  One of those files has no fixed content: rules_go saves
+          # https://go.dev/dl/?mode=json&include=all, the list of Go releases,
+          # so the hash of the whole changes with every Go release (#23).  The
+          # build never reads that list, so leave it out.
+          #
+          # Regenerate preBuildPhase from the new path rather than replacing
           # text in the old one: that would leave the upstream cache in the
           # string's derivation context and still build it.
           fpga-assembler =
             let
-              upstream = (builtins.getFlake "github:lromor/fpga-assembler/4939337a337c91e0e236aa94a66cc71ac516ff44").packages.${system}.default;
-              repoCache = upstream.drvAttrs.bazelRepoCache.overrideAttrs (_: {
-                outputHash = "sha256-64mkBZCcdIqc0LWnahSlpTpInOOGFyVMO5K8vesITsE=";
+              upstream = (builtins.getFlake "github:lromor/fpga-assembler/a0f32fad2399cebba640dd81e4d96a7633d37a76").packages.${system}.default;
+              repoCache = upstream.drvAttrs.bazelRepoCache.overrideAttrs (old: {
+                installPhase = old.installPhase + ''
+                  grep -rl '"filename": "go1' $out/repo_cache | xargs dirname | xargs rm -r
+                '';
+                outputHash = "sha256-o1zBngyALIzkNlbDwxY1Ay+biMnUPb5E0Oo92f1Dn20=";
               });
             in
             upstream.overrideAttrs (_: {
