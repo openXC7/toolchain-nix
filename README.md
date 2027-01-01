@@ -50,4 +50,4 @@ docker run -v ./demo-projects/:/work -it openxc7-docker:ifnarr8fs6vln2sbxwswrxlm
 ### `podman`
 To utilize the openXC7 FPGA toolchain in a Podman container, users must first ensure Podman is installed on their system. The process involves building the container image with the toolchain using a specific build command. Once the image is built, the toolchain is executed within the container through a run command. This containerized approach ensures a consistent development environment across various operating systems like Windows, MacOS (x86 only), and Linux, streamlining the deployment and usage of the toolchain.
 
-For installation and contaienr usage, please refer to the [detailed instructions](container).
+For installation and container usage, please refer to the [detailed instructions](container).
